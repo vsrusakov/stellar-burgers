@@ -1,3 +1,4 @@
-.textCenter {
+.text-block-centered {
   text-align: center;
+  margin: auto 0;
 }
