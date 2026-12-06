@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getIngredientsApi } from '../utils/burger-api';
-import { TIngredient } from '../utils/types';
+import { getIngredientsApi } from '../../utils/burger-api';
+import { TIngredient } from '../../utils/types';
 
 interface BurgerIngredientsState {
   ingredients: TIngredient[];
@@ -41,4 +41,4 @@ const burgerIngredientsSlice = createSlice({
   }
 });
 
-export default burgerIngredientsSlice.reducer;
+export const burgerIngredientsReducer = burgerIngredientsSlice.reducer;

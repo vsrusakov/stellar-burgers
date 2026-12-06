@@ -1,5 +1,5 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
-import burgerIngredientsReducer from './burgerIngredientsSlice';
+import { burgerIngredientsReducer } from '@slices';
 
 import {
   TypedUseSelectorHook,

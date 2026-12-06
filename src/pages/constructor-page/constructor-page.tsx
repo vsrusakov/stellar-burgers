@@ -3,13 +3,13 @@ import {
   selectIngredients,
   selectLoadingStatus,
   selectIngredientsError
-} from '../../services/burgerIngredientsSelectors';
+} from '@selectors';
 
 import styles from './constructor-page.module.css';
 
 import { FC, useEffect } from 'react';
 import { ConstructorPageUI } from '@ui-pages';
-import { fetchIngredients } from '../../services/burgerIngredientsSlice';
+import { fetchIngredients } from '../../services/slices/burgerIngredients';
 import { Preloader } from '@ui';
 
 export const ConstructorPage: FC = () => {
