@@ -1,19 +1,22 @@
 import { FC, useMemo } from 'react';
-import { TConstructorIngredient } from '@utils-types';
+import {
+  TConstructorIngredient,
+  TConstructorItems,
+  TOrder
+} from '@utils-types';
 import { BurgerConstructorUI } from '@ui';
+import { useSelector, useDispatch } from '@store';
+import { selectConstructorItems } from '@selectors';
 
 export const BurgerConstructor: FC = () => {
   /** TODO: взять переменные constructorItems, orderRequest и orderModalData из стора */
-  const constructorItems = {
-    bun: {
-      price: 0
-    },
-    ingredients: []
-  };
+  const constructorItems: TConstructorItems = useSelector(
+    selectConstructorItems
+  );
 
-  const orderRequest = false;
+  const orderRequest: boolean = false;
 
-  const orderModalData = null;
+  const orderModalData: TOrder | null = null;
 
   const onOrderClick = () => {
     if (!constructorItems.bun || orderRequest) return;
@@ -29,8 +32,6 @@ export const BurgerConstructor: FC = () => {
       ),
     [constructorItems]
   );
-
-  // return null;
 
   return (
     <BurgerConstructorUI
