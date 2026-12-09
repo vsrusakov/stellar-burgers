@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, useCallback } from 'react';
 import {
   Button,
   ConstructorElement,
@@ -9,6 +9,8 @@ import { BurgerConstructorUIProps } from './type';
 import { TConstructorIngredient } from '@utils-types';
 import { BurgerConstructorElement, Modal } from '@components';
 import { Preloader, OrderDetailsUI } from '@ui';
+import { useDispatch } from '@store';
+import { removeItem } from '@slices';
 
 export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
   constructorItems,
@@ -16,17 +18,20 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
   price,
   orderModalData,
   onOrderClick,
-  closeOrderModal
+  closeOrderModal,
+  onCloseConstructorElement
 }) => (
   <section className={styles.burger_constructor}>
     {constructorItems.bun ? (
       <div className={`${styles.element} mb-4 mr-4`}>
         <ConstructorElement
           type='top'
-          isLocked
           text={`${constructorItems.bun.name} (верх)`}
           price={constructorItems.bun.price}
           thumbnail={constructorItems.bun.image}
+          handleClose={() =>
+            onCloseConstructorElement(constructorItems.bun?.id ?? '')
+          }
         />
       </div>
     ) : (
@@ -60,15 +65,17 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
       <div className={`${styles.element} mt-4 mr-4`}>
         <ConstructorElement
           type='bottom'
-          isLocked
           text={`${constructorItems.bun.name} (низ)`}
           price={constructorItems.bun.price}
           thumbnail={constructorItems.bun.image}
+          handleClose={() =>
+            onCloseConstructorElement(constructorItems.bun?.id ?? '')
+          }
         />
       </div>
     ) : (
       <div
-        className={`${styles.noBuns} ${styles.noBunsBottom} ml-8 mb-4 mr-5 mt-4 text text_type_main-default`}
+        className={`${styles.noBuns} ${styles.noBunsBottom} ml-8 mr-5 mt-4 text text_type_main-default`}
       >
         Выберите булки
       </div>
@@ -82,6 +89,8 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
         htmlType='button'
         type='primary'
         size='large'
+        disabled={!Boolean(constructorItems.bun)}
+        extraClass={Boolean(constructorItems.bun) ? '' : styles.buttonDisabled}
         children='Оформить заказ'
         onClick={onOrderClick}
       />
