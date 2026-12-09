@@ -1,15 +1,39 @@
-import { Preloader } from '@ui';
+import { Preloader, ErrorInfoUI } from '@ui';
 import { FeedUI } from '@ui-pages';
 import { TOrder } from '@utils-types';
-import { FC } from 'react';
+import { useSelector, useDispatch } from '@store';
+import { fetchFeeds, fetchIngredients } from '@slices';
+import {
+  selectFeedsOrders,
+  selectFeedsLoadingStatus,
+  selectFeedsError
+} from '@selectors';
+import { FC, useEffect, useCallback } from 'react';
 
 export const Feed: FC = () => {
-  /** TODO: взять переменную из стора */
-  const orders: TOrder[] = [];
+  const dispatch = useDispatch();
 
-  if (!orders.length) {
+  const orders: TOrder[] = useSelector(selectFeedsOrders);
+  const feedsLoadingStatus = useSelector(selectFeedsLoadingStatus);
+  const error = useSelector(selectFeedsError);
+
+  useEffect(() => {
+    dispatch(fetchIngredients());
+    dispatch(fetchFeeds());
+  }, [dispatch]);
+
+  const handleGetFeeds = useCallback(() => {
+    dispatch(fetchIngredients(true));
+    dispatch(fetchFeeds(true));
+  }, [dispatch]);
+
+  if (feedsLoadingStatus === 'loading') {
     return <Preloader />;
   }
 
-  <FeedUI orders={orders} handleGetFeeds={() => {}} />;
+  if (error && feedsLoadingStatus === 'failed') {
+    return <ErrorInfoUI>{error}</ErrorInfoUI>;
+  }
+
+  return <FeedUI orders={orders} handleGetFeeds={handleGetFeeds} />;
 };

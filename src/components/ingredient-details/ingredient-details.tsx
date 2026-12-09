@@ -20,7 +20,6 @@ export const IngredientDetails: FC = () => {
     }
   }, [dispatch, ingredients.length]);
 
-  /** TODO: взять переменную из стора */
   const ingredientData = ingredients.find((item) => item._id === id);
 
   if (!ingredientData) {
