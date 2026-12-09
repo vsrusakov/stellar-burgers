@@ -1,5 +1,9 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
-import { burgerIngredientsReducer, burgerConstructorReducer } from '@slices';
+import {
+  burgerIngredientsReducer,
+  burgerConstructorReducer,
+  feedsSliceReducer
+} from '@slices';
 
 import {
   TypedUseSelectorHook,
@@ -9,7 +13,8 @@ import {
 
 const rootReducer = combineReducers({
   burgerIngredients: burgerIngredientsReducer,
-  burgerConstructor: burgerConstructorReducer
+  burgerConstructor: burgerConstructorReducer,
+  feeds: feedsSliceReducer
 });
 
 const store = configureStore({
