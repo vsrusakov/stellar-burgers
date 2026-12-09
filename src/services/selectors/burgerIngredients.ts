@@ -1,10 +1,10 @@
-import { RootState } from '../store';
+import { RootState } from '@store';
 import { createSelector } from '@reduxjs/toolkit';
 
 export const selectIngredients = (state: RootState) =>
   state.burgerIngredients.ingredients;
 
-export const selectLoadingStatus = (state: RootState) =>
+export const selectIngredientsLoadingStatus = (state: RootState) =>
   state.burgerIngredients.status;
 
 export const selectIngredientsError = (state: RootState) =>
