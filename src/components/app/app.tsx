@@ -10,34 +10,23 @@ import {
   ResetPassword
 } from '@pages';
 import '../../index.css';
-import { TModalHandle } from '../modal/type';
 import styles from './app.module.css';
 
 import {
   AppHeader,
   IngredientDetails,
   Modal,
+  OrderModal,
   OrderInfo,
   ProtectedRoute
 } from '@components';
-import {
-  Routes,
-  Route,
-  useLocation,
-  useMatches,
-  useNavigate
-} from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 
 const App = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  // const matches = useMatches();
 
   const backgroundLocation = location.state?.background;
-
-  // const modalHandle = matches
-  //   .map((match) => match.handle as TModalHandle)
-  //   .find((handle) => handle?.title);
 
   const handleClose = () => {
     navigate(-1);
@@ -78,17 +67,17 @@ const App = () => {
           <Route
             path='/feed/:number'
             element={
-              <Modal title={'TO DO доб номер заказа 1'} onClose={handleClose}>
+              <OrderModal onClose={handleClose}>
                 <OrderInfo />
-              </Modal>
+              </OrderModal>
             }
           />
           <Route
             path='/profile/orders/:number'
             element={
-              <Modal title={'TO DO доб номер заказа 2'} onClose={handleClose}>
+              <OrderModal onClose={handleClose}>
                 <OrderInfo />
-              </Modal>
+              </OrderModal>
             }
           />
         </Routes>
