@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { getIngredientsApi } from '../../utils/burger-api';
 import { TIngredient } from '../../utils/types';
+import { RootState } from '@store';
 
 interface BurgerIngredientsState {
   ingredients: TIngredient[];
@@ -14,9 +15,25 @@ const initialState: BurgerIngredientsState = {
   error: null
 };
 
-export const fetchIngredients = createAsyncThunk(
+export const fetchIngredients = createAsyncThunk<
+  TIngredient[],
+  boolean | undefined,
+  { state: RootState }
+>(
   'burgerIngredients/fetchIngredients',
-  getIngredientsApi
+  async (_force, { rejectWithValue }) => {
+    try {
+      return await getIngredientsApi();
+    } catch (err) {
+      return rejectWithValue(err);
+    }
+  },
+  {
+    condition: (force, { getState }) => {
+      if (!force && getState().burgerIngredients.ingredients.length > 0)
+        return false;
+    }
+  }
 );
 
 const burgerIngredientsSlice = createSlice({
