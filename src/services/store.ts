@@ -2,7 +2,10 @@ import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import {
   burgerIngredientsReducer,
   burgerConstructorReducer,
-  feedsSliceReducer
+  feedsSliceReducer,
+  authReducer,
+  userReducer,
+  passwordReducer
 } from '@slices';
 
 import {
@@ -14,7 +17,10 @@ import {
 const rootReducer = combineReducers({
   burgerIngredients: burgerIngredientsReducer,
   burgerConstructor: burgerConstructorReducer,
-  feeds: feedsSliceReducer
+  feeds: feedsSliceReducer,
+  auth: authReducer,
+  user: userReducer,
+  password: passwordReducer
 });
 
 const store = configureStore({
