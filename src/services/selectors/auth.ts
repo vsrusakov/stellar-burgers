@@ -1,0 +1,14 @@
+import { RootState } from '@store';
+
+export const selectIsAuthenticated = (state: RootState) =>
+  state.auth.isAuthenticated;
+
+export const selectLoginStatus = (state: RootState) => state.auth.loginStatus;
+
+export const selectLoginError = (state: RootState) => state.auth.loginError;
+
+export const selectRegisterStatus = (state: RootState) =>
+  state.auth.registerStatus;
+
+export const selectRegisterError = (state: RootState) =>
+  state.auth.registerError;
