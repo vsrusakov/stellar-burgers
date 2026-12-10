@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { TRequestStatus, TUser } from '@utils-types';
+import { TRequestStatus, TUser, isApiError } from '@utils-types';
 import {
   registerUserApi,
   loginUserApi,
@@ -10,17 +10,19 @@ import {
 import { deleteCookie, setCookie } from '../../utils/cookie';
 
 interface TAuthState {
+  isAuthenticated: boolean;
   loginStatus: TRequestStatus;
-  loginError: string | null;
+  loginError: string;
   registerStatus: TRequestStatus;
-  registerError: string | null;
+  registerError: string;
 }
 
 const initialState: TAuthState = {
+  isAuthenticated: false,
   loginStatus: 'idle',
-  loginError: null,
+  loginError: '',
   registerStatus: 'idle',
-  registerError: null
+  registerError: ''
 };
 
 export const login = createAsyncThunk<
@@ -28,14 +30,21 @@ export const login = createAsyncThunk<
   TLoginData,
   { rejectValue: string }
 >('auth/login', async (loginData: TLoginData, { rejectWithValue }) => {
-  const data = await loginUserApi(loginData);
-  if (!data.success) {
+  try {
+    const data = await loginUserApi(loginData);
+    if (!data.success) {
+      return rejectWithValue('login_user_failed');
+    }
+    setCookie('accessToken', data.accessToken);
+    localStorage.setItem('refreshToken', data.refreshToken);
+
+    return data.user;
+  } catch (err) {
+    if (isApiError(err)) {
+      return rejectWithValue(err.message);
+    }
     return rejectWithValue('login_user_failed');
   }
-  setCookie('accessToken', data.accessToken);
-  localStorage.setItem('refreshToken', data.refreshToken);
-
-  return data.user;
 });
 
 export const register = createAsyncThunk<
@@ -43,14 +52,22 @@ export const register = createAsyncThunk<
   TRegisterData,
   { rejectValue: string }
 >('auth/register', async (registerData: TRegisterData, { rejectWithValue }) => {
-  const data = await registerUserApi(registerData);
-  if (!data.success) {
+  try {
+    const data = await registerUserApi(registerData);
+
+    if (!data.success) {
+      return rejectWithValue('register_user_failed');
+    }
+    setCookie('accessToken', data.accessToken);
+    localStorage.setItem('refreshToken', data.refreshToken);
+
+    return data.user;
+  } catch (err) {
+    if (isApiError(err)) {
+      return rejectWithValue(err.message);
+    }
     return rejectWithValue('register_user_failed');
   }
-  setCookie('accessToken', data.accessToken);
-  localStorage.setItem('refreshToken', data.refreshToken);
-
-  return data.user;
 });
 
 export const logout = createAsyncThunk('auth/logout', async () => {
@@ -68,28 +85,34 @@ export const authSlice = createSlice({
       // auth/loginUser
       .addCase(login.pending, (state) => {
         state.loginStatus = 'loading';
-        state.loginError = null;
+        state.loginError = '';
       })
       .addCase(login.fulfilled, (state) => {
+        state.isAuthenticated = true;
         state.loginStatus = 'success';
-        state.loginError = null;
+        state.loginError = '';
       })
       .addCase(login.rejected, (state, action) => {
+        state.isAuthenticated = false;
         state.loginStatus = 'failed';
-        state.loginError = action.payload ?? null;
+        state.loginError = action.payload ?? '';
       })
       // auth/registerUser
       .addCase(register.pending, (state) => {
         state.registerStatus = 'loading';
-        state.registerError = null;
+        state.registerError = '';
       })
       .addCase(register.fulfilled, (state) => {
+        state.isAuthenticated = true;
         state.registerStatus = 'success';
-        state.registerError = null;
+        state.registerError = '';
+        state.loginStatus = 'success';
+        state.loginError = '';
       })
       .addCase(register.rejected, (state, action) => {
+        state.isAuthenticated = false;
         state.registerStatus = 'failed';
-        state.registerError = action.payload ?? null;
+        state.registerError = action.payload ?? '';
       })
       // auth/logout
       .addCase(logout.fulfilled, () => initialState);
