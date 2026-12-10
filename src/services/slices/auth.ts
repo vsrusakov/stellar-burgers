@@ -7,7 +7,7 @@ import {
   TLoginData,
   logoutApi
 } from '@api';
-import { deleteCookie, setCookie } from 'src/utils/cookie';
+import { deleteCookie, setCookie } from '../../utils/cookie';
 
 interface TAuthState {
   loginStatus: TRequestStatus;
