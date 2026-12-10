@@ -43,3 +43,5 @@ export type TUser = {
 };
 
 export type TTabMode = 'bun' | 'sauce' | 'main';
+
+export type TRequestStatus = 'idle' | 'loading' | 'success' | 'failed';
