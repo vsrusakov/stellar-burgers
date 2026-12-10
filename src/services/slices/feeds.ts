@@ -1,11 +1,11 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { getFeedsApi } from '@api';
-import { TOrdersData } from '@utils-types';
+import { TOrdersData, TRequestStatus } from '@utils-types';
 import { TFeedsResponse } from '@api';
 import { RootState } from '@store';
 
 interface FeedsState extends TOrdersData {
-  status: 'idle' | 'loading' | 'success' | 'failed';
+  status: TRequestStatus;
   error: string | null;
 }
 
