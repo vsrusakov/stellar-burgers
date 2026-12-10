@@ -9,7 +9,10 @@ import {
   ProfileIcon
 } from '@zlden/react-developer-burger-ui-components';
 
-export const AppHeaderUI: FC<TAppHeaderUIProps> = ({ userName }) => (
+export const AppHeaderUI: FC<TAppHeaderUIProps> = ({
+  userName,
+  isAuthenticated
+}) => (
   <header className={styles.header}>
     <nav className={`${styles.menu} p-4`}>
       <div className={styles.menu_part_left}>
@@ -46,7 +49,7 @@ export const AppHeaderUI: FC<TAppHeaderUIProps> = ({ userName }) => (
         <Logo className='' />
       </NavLink>
       <NavLink
-        to='/login'
+        to={`${isAuthenticated ? '/profile' : '/login'}`}
         className={({ isActive }) =>
           `${styles.link} ${styles.link_position_last} ${isActive ? styles.link_active : ''}`
         }
