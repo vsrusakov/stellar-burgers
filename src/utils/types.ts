@@ -45,3 +45,19 @@ export type TUser = {
 export type TTabMode = 'bun' | 'sauce' | 'main';
 
 export type TRequestStatus = 'idle' | 'loading' | 'success' | 'failed';
+
+export type TApiError = {
+  success: false;
+  message: string;
+};
+
+export function isApiError(err: unknown): err is TApiError {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'success' in err &&
+    (err as any).success === false &&
+    'message' in err &&
+    typeof (err as any).message === 'string'
+  );
+}
