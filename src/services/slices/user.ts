@@ -28,7 +28,7 @@ export const updateUser = createAsyncThunk<
     try {
       const data = await updateUserApi(user);
       if (!data.success) {
-        rejectWithValue('update_user_failed');
+        return rejectWithValue('update_user_failed');
       }
       return data.user;
     } catch (err) {
@@ -67,6 +67,7 @@ export const userSlice = createSlice({
       .addCase(checkAuth.fulfilled, (state, action) => {
         state.user = action.payload.user;
       })
+      .addCase(checkAuth.rejected, () => initialState)
       // login
       .addCase(login.fulfilled, (state, action) => {
         state.user = action.payload;
