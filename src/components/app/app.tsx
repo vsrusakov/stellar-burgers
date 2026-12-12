@@ -21,12 +21,28 @@ import {
   ProtectedRoute
 } from '@components';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from '@store';
+import { selectIsAuthChecked } from '@selectors';
+import { useEffect } from 'react';
+import { getCookie } from '../../utils/cookie';
+import { checkAuth, setAuthChecked } from '@slices';
 
 const App = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatcher = useDispatch();
+  const isAuthChecked = useSelector(selectIsAuthChecked);
 
   const backgroundLocation = location.state?.background;
+
+  useEffect(() => {
+    if (isAuthChecked) return;
+    if (!getCookie('accessToken')) {
+      dispatcher(setAuthChecked()); // или отдельный экшен
+      return;
+    }
+    dispatcher(checkAuth());
+  }, [dispatcher, isAuthChecked]);
 
   const handleClose = () => {
     navigate(-1);
@@ -43,9 +59,9 @@ const App = () => {
         <Route path='/login' element={<Login />} />
         <Route path='/register' element={<Register />} />
         <Route path='/forgot-password' element={<ForgotPassword />} />
+        <Route path='/reset-password' element={<ResetPassword />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path='/reset-password' element={<ResetPassword />} />
           <Route path='/profile' element={<Profile />} />
           <Route path='/profile/orders' element={<ProfileOrders />} />
           <Route path='/profile/orders/:number' element={<OrderInfo />} />
