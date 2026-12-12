@@ -12,7 +12,7 @@ export const ProfileMenu: FC = () => {
   const handleLogout = async () => {
     try {
       await dispatcher(logout()).unwrap();
-      navigate('/');
+      navigate('/login');
     } catch {
       // ошибка не предполагает обработки
     }
