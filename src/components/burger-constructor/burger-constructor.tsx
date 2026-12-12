@@ -5,7 +5,8 @@ import { useSelector, useDispatch } from '@store';
 import {
   selectConstructorItems,
   selectOrderRequest,
-  selectOrderData
+  selectOrderData,
+  selectIsAuthenticated
 } from '@selectors';
 import {
   removeItem,
@@ -14,10 +15,14 @@ import {
   clearNewOrder
 } from '@slices';
 import { TNewOrder } from '@api';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const BurgerConstructor: FC = () => {
   const dispatcher = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
 
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const constructorItems: TConstructorItems = useSelector(
     selectConstructorItems
   );
@@ -28,6 +33,11 @@ export const BurgerConstructor: FC = () => {
 
   const onOrderClick = async () => {
     if (!constructorItems.bun || orderRequest) return;
+
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
 
     const newOrderData = [
       constructorItems.bun._id,
