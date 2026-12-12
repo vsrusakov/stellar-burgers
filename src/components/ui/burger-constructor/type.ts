@@ -8,5 +8,4 @@ export type BurgerConstructorUIProps = {
   orderModalData: TNewOrder | null;
   onOrderClick: () => void;
   closeOrderModal: () => void;
-  onCloseConstructorElement: (itemId: string) => void;
 };

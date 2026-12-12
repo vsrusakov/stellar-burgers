@@ -16,8 +16,7 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
   price,
   orderModalData,
   onOrderClick,
-  closeOrderModal,
-  onCloseConstructorElement
+  closeOrderModal
 }) => (
   <section className={styles.burger_constructor}>
     {constructorItems.bun ? (
