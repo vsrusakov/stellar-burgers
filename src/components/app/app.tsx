@@ -87,14 +87,16 @@ const App = () => {
               </OrderModal>
             }
           />
-          <Route
-            path='/profile/orders/:number'
-            element={
-              <OrderModal onClose={handleClose}>
-                <OrderInfo />
-              </OrderModal>
-            }
-          />
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path='/profile/orders/:number'
+              element={
+                <OrderModal onClose={handleClose}>
+                  <OrderInfo />
+                </OrderModal>
+              }
+            />
+          </Route>
         </Routes>
       )}
     </div>
