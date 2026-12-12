@@ -1,3 +1,5 @@
+import { TNewOrder } from '@api';
+
 export type TIngredient = {
   _id: string;
   name: string;
@@ -36,6 +38,8 @@ export type TOrdersData = {
   total: number;
   totalToday: number;
 };
+
+export type TNewOrderData = TNewOrder & { name: string };
 
 export type TUser = {
   email: string;
