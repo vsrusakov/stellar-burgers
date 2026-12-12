@@ -23,13 +23,11 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
     {constructorItems.bun ? (
       <div className={`${styles.element} mb-4 mr-4`}>
         <ConstructorElement
+          isLocked
           type='top'
           text={`${constructorItems.bun.name} (верх)`}
           price={constructorItems.bun.price}
           thumbnail={constructorItems.bun.image}
-          handleClose={() =>
-            onCloseConstructorElement(constructorItems.bun?.id ?? '')
-          }
         />
       </div>
     ) : (
@@ -62,13 +60,11 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
     {constructorItems.bun ? (
       <div className={`${styles.element} mt-4 mr-4`}>
         <ConstructorElement
+          isLocked
           type='bottom'
           text={`${constructorItems.bun.name} (низ)`}
           price={constructorItems.bun.price}
           thumbnail={constructorItems.bun.image}
-          handleClose={() =>
-            onCloseConstructorElement(constructorItems.bun?.id ?? '')
-          }
         />
       </div>
     ) : (
