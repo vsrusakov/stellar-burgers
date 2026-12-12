@@ -5,7 +5,8 @@ import {
   feedsSliceReducer,
   authReducer,
   userReducer,
-  passwordReducer
+  ordersReducer,
+  orderBurgerReducer
 } from '@slices';
 
 import {
@@ -20,7 +21,8 @@ const rootReducer = combineReducers({
   feeds: feedsSliceReducer,
   auth: authReducer,
   user: userReducer,
-  password: passwordReducer
+  orders: ordersReducer,
+  orderBurger: orderBurgerReducer
 });
 
 const store = configureStore({
