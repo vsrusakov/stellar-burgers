@@ -29,11 +29,12 @@ const burgerConstructorSlice = createSlice({
     replaceItem: (state, action) => {
       const { from, to }: { from: number; to: number } = action.payload;
       state.ingredients.splice(to, 0, state.ingredients.splice(from, 1)[0]);
-    }
+    },
+    clearConstructor: () => initialState
   }
 });
 
-export const { addItem, removeItem, replaceItem } =
+export const { addItem, removeItem, replaceItem, clearConstructor } =
   burgerConstructorSlice.actions;
 
 export const burgerConstructorReducer = burgerConstructorSlice.reducer;
