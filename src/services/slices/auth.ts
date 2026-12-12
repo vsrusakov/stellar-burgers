@@ -85,10 +85,13 @@ export const checkAuth = createAsyncThunk<
   void,
   { rejectValue: string }
 >('user/checkAuth', async (_, { rejectWithValue }) => {
+  if (!localStorage.getItem('refreshToken')) {
+    return rejectWithValue('no_refresh_token');
+  }
   try {
     const data = await getUserApi();
     if (!data.success) {
-      rejectWithValue('get_user_failed');
+      return rejectWithValue('get_user_failed');
     }
     return data;
   } catch (err) {
@@ -152,6 +155,8 @@ export const authSlice = createSlice({
       .addCase(checkAuth.rejected, (state) => {
         state.isAuthenticated = false;
         state.isAuthChecked = true;
+        localStorage.removeItem('refreshToken');
+        deleteCookie('accessToken');
       })
       // auth/logout
       .addCase(logout.fulfilled, () => initialState);
