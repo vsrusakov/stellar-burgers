@@ -3,6 +3,9 @@ import { RootState } from '@store';
 export const selectIsAuthenticated = (state: RootState) =>
   state.auth.isAuthenticated;
 
+export const selectIsAuthChecked = (state: RootState) =>
+  state.auth.isAuthChecked;
+
 export const selectLoginStatus = (state: RootState) => state.auth.loginStatus;
 
 export const selectLoginError = (state: RootState) => state.auth.loginError;

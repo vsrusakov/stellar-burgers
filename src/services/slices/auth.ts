@@ -5,12 +5,15 @@ import {
   loginUserApi,
   TRegisterData,
   TLoginData,
-  logoutApi
+  logoutApi,
+  getUserApi,
+  TUserResponse
 } from '@api';
 import { deleteCookie, setCookie } from '../../utils/cookie';
 
 interface TAuthState {
   isAuthenticated: boolean;
+  isAuthChecked: boolean;
   loginStatus: TRequestStatus;
   loginError: string;
   registerStatus: TRequestStatus;
@@ -19,6 +22,7 @@ interface TAuthState {
 
 const initialState: TAuthState = {
   isAuthenticated: false,
+  isAuthChecked: false,
   loginStatus: 'idle',
   loginError: '',
   registerStatus: 'idle',
@@ -76,10 +80,33 @@ export const logout = createAsyncThunk('auth/logout', async () => {
   localStorage.removeItem('refreshToken');
 });
 
+export const checkAuth = createAsyncThunk<
+  TUserResponse,
+  void,
+  { rejectValue: string }
+>('user/checkAuth', async (_, { rejectWithValue }) => {
+  try {
+    const data = await getUserApi();
+    if (!data.success) {
+      rejectWithValue('get_user_failed');
+    }
+    return data;
+  } catch (err) {
+    if (isApiError(err)) {
+      return rejectWithValue(err.message);
+    }
+    return rejectWithValue('get_user_failed');
+  }
+});
+
 export const authSlice = createSlice({
   name: 'auth',
   initialState,
-  reducers: {},
+  reducers: {
+    setAuthChecked: (state) => {
+      state.isAuthChecked = true;
+    }
+  },
   extraReducers: (builder) => {
     builder
       // auth/loginUser
@@ -114,9 +141,23 @@ export const authSlice = createSlice({
         state.registerStatus = 'failed';
         state.registerError = action.payload ?? '';
       })
+      // user/checkAuth
+      .addCase(checkAuth.pending, (state) => {
+        state.isAuthChecked = false;
+      })
+      .addCase(checkAuth.fulfilled, (state) => {
+        state.isAuthenticated = true;
+        state.isAuthChecked = true;
+      })
+      .addCase(checkAuth.rejected, (state) => {
+        state.isAuthenticated = false;
+        state.isAuthChecked = true;
+      })
       // auth/logout
       .addCase(logout.fulfilled, () => initialState);
   }
 });
+
+export const { setAuthChecked } = authSlice.actions;
 
 export const authReducer = authSlice.reducer;
