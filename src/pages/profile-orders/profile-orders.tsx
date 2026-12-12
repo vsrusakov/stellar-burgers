@@ -10,8 +10,6 @@ export const ProfileOrders: FC = () => {
 
   const orders: TOrder[] = useSelector(selectOrders);
 
-  console.log('orders from store:', orders);
-
   useEffect(() => {
     dispatch(fetchOrders());
     dispatch(fetchIngredients());
