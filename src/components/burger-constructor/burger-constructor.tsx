@@ -1,30 +1,47 @@
 import { FC, useMemo, useCallback } from 'react';
-import {
-  TConstructorIngredient,
-  TConstructorItems,
-  TOrder
-} from '@utils-types';
+import { TConstructorIngredient, TConstructorItems } from '@utils-types';
 import { BurgerConstructorUI } from '@ui';
 import { useSelector, useDispatch } from '@store';
-import { selectConstructorItems } from '@selectors';
-import { removeItem } from '@slices';
+import {
+  selectConstructorItems,
+  selectOrderRequest,
+  selectOrderData
+} from '@selectors';
+import {
+  removeItem,
+  orderBurger,
+  clearConstructor,
+  clearNewOrder
+} from '@slices';
+import { TNewOrder } from '@api';
 
 export const BurgerConstructor: FC = () => {
   const dispatcher = useDispatch();
 
-  /** TODO: взять переменные constructorItems, orderRequest и orderModalData из стора */
   const constructorItems: TConstructorItems = useSelector(
     selectConstructorItems
   );
 
-  const orderRequest: boolean = false;
+  const orderRequest: boolean = useSelector(selectOrderRequest);
 
-  const orderModalData: TOrder | null = null;
+  const orderModalData: TNewOrder | null = useSelector(selectOrderData);
 
-  const onOrderClick = () => {
+  const onOrderClick = async () => {
     if (!constructorItems.bun || orderRequest) return;
+
+    const newOrderData = [
+      constructorItems.bun._id,
+      ...constructorItems.ingredients.map((item) => item._id),
+      constructorItems.bun._id
+    ];
+
+    await dispatcher(orderBurger(newOrderData)).unwrap();
+    dispatcher(clearConstructor());
   };
-  const closeOrderModal = () => {};
+
+  const closeOrderModal = () => {
+    dispatcher(clearNewOrder());
+  };
 
   const onCloseConstructorElement = useCallback(
     (itemId: string) => {
