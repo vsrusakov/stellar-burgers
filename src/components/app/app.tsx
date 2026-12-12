@@ -38,7 +38,7 @@ const App = () => {
   useEffect(() => {
     if (isAuthChecked) return;
     if (!getCookie('accessToken')) {
-      dispatcher(setAuthChecked()); // или отдельный экшен
+      dispatcher(setAuthChecked());
       return;
     }
     dispatcher(checkAuth());
