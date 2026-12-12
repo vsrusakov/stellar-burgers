@@ -1,12 +1,14 @@
 import { ProfileUI } from '@ui-pages';
 import { FC, SyntheticEvent, useEffect, useState } from 'react';
+import { useSelector, useDispatch } from '@store';
+import { selectUpdateError, selectUser } from '@selectors';
+import { updateUser } from '@slices';
 
 export const Profile: FC = () => {
-  /** TODO: взять переменную из стора */
-  const user = {
-    name: '',
-    email: ''
-  };
+  const dispatcher = useDispatch();
+
+  const user = useSelector(selectUser);
+  const updateUserError = useSelector(selectUpdateError);
 
   const [formValue, setFormValue] = useState({
     name: user.name,
@@ -27,8 +29,13 @@ export const Profile: FC = () => {
     formValue.email !== user?.email ||
     !!formValue.password;
 
-  const handleSubmit = (e: SyntheticEvent) => {
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
+    try {
+      await dispatcher(updateUser(formValue));
+    } catch {
+      // ошибка уже в сторе
+    }
   };
 
   const handleCancel = (e: SyntheticEvent) => {
@@ -51,11 +58,10 @@ export const Profile: FC = () => {
     <ProfileUI
       formValue={formValue}
       isFormChanged={isFormChanged}
+      updateUserError={updateUserError}
       handleCancel={handleCancel}
       handleSubmit={handleSubmit}
       handleInputChange={handleInputChange}
     />
   );
-
-  return null;
 };

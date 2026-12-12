@@ -1,3 +1,5 @@
+import { TNewOrder } from '@api';
+
 export type TIngredient = {
   _id: string;
   name: string;
@@ -16,6 +18,11 @@ export type TConstructorIngredient = TIngredient & {
   id: string;
 };
 
+export type TConstructorItems = {
+  bun?: TConstructorIngredient;
+  ingredients: TConstructorIngredient[];
+};
+
 export type TOrder = {
   _id: string;
   status: string;
@@ -32,9 +39,29 @@ export type TOrdersData = {
   totalToday: number;
 };
 
+export type TNewOrderData = TNewOrder & { name: string };
+
 export type TUser = {
   email: string;
   name: string;
 };
 
 export type TTabMode = 'bun' | 'sauce' | 'main';
+
+export type TRequestStatus = 'idle' | 'loading' | 'success' | 'failed';
+
+export type TApiError = {
+  success: false;
+  message: string;
+};
+
+export function isApiError(err: unknown): err is TApiError {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'success' in err &&
+    (err as any).success === false &&
+    'message' in err &&
+    typeof (err as any).message === 'string'
+  );
+}

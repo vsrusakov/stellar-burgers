@@ -1,21 +1,28 @@
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useEffect } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
 import { Preloader } from '../ui/preloader';
 import { OrderInfoUI } from '../ui/order-info';
 import { TIngredient } from '@utils-types';
+import { useSelector, useDispatch } from '@store';
+import { selectIngredients, selectFeedsOrderByNumber } from '@selectors';
+import { fetchFeeds, fetchIngredients } from '@slices';
 
 export const OrderInfo: FC = () => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0
-  };
+  const { number } = useParams<{ number: string }>() as { number: string };
+  const dispatcher = useDispatch();
+  const location = useLocation();
 
-  const ingredients: TIngredient[] = [];
+  const selectOrder = useMemo(() => selectFeedsOrderByNumber(number), [number]);
+
+  const orderData = useSelector(selectOrder);
+  const ingredients: TIngredient[] = useSelector(selectIngredients);
+
+  const isModal = Boolean(location.state?.background);
+
+  useEffect(() => {
+    dispatcher(fetchIngredients());
+    dispatcher(fetchFeeds());
+  }, [dispatcher]);
 
   /* Готовим данные для отображения */
   const orderInfo = useMemo(() => {
@@ -63,5 +70,5 @@ export const OrderInfo: FC = () => {
     return <Preloader />;
   }
 
-  return <OrderInfoUI orderInfo={orderInfo} />;
+  return <OrderInfoUI orderInfo={orderInfo} isWithTitle={!isModal} />;
 };

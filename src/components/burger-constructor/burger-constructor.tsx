@@ -1,24 +1,64 @@
-import { FC, useMemo } from 'react';
-import { TConstructorIngredient } from '@utils-types';
+import { FC, useMemo, useCallback } from 'react';
+import { TConstructorIngredient, TConstructorItems } from '@utils-types';
 import { BurgerConstructorUI } from '@ui';
+import { useSelector, useDispatch } from '@store';
+import {
+  selectConstructorItems,
+  selectOrderRequest,
+  selectOrderData,
+  selectIsAuthenticated
+} from '@selectors';
+import {
+  removeItem,
+  orderBurger,
+  clearConstructor,
+  clearNewOrder
+} from '@slices';
+import { TNewOrder } from '@api';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const BurgerConstructor: FC = () => {
-  /** TODO: взять переменные constructorItems, orderRequest и orderModalData из стора */
-  const constructorItems = {
-    bun: {
-      price: 0
-    },
-    ingredients: []
-  };
+  const dispatcher = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const orderRequest = false;
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const constructorItems: TConstructorItems = useSelector(
+    selectConstructorItems
+  );
 
-  const orderModalData = null;
+  const orderRequest: boolean = useSelector(selectOrderRequest);
 
-  const onOrderClick = () => {
+  const orderModalData: TNewOrder | null = useSelector(selectOrderData);
+
+  const onOrderClick = async () => {
     if (!constructorItems.bun || orderRequest) return;
+
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+
+    const newOrderData = [
+      constructorItems.bun._id,
+      ...constructorItems.ingredients.map((item) => item._id),
+      constructorItems.bun._id
+    ];
+
+    await dispatcher(orderBurger(newOrderData)).unwrap();
+    dispatcher(clearConstructor());
   };
-  const closeOrderModal = () => {};
+
+  const closeOrderModal = () => {
+    dispatcher(clearNewOrder());
+  };
+
+  const onCloseConstructorElement = useCallback(
+    (itemId: string) => {
+      dispatcher(removeItem({ itemId }));
+    },
+    [dispatcher]
+  );
 
   const price = useMemo(
     () =>
@@ -29,8 +69,6 @@ export const BurgerConstructor: FC = () => {
       ),
     [constructorItems]
   );
-
-  return null;
 
   return (
     <BurgerConstructorUI
