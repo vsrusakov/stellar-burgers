@@ -1,14 +1,12 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { isApiError, TRequestStatus, TUser } from '@utils-types';
 import { TRegisterData, TUserResponse, updateUserApi, getUserApi } from '@api';
-import { login, logout, register } from './auth';
+import { checkAuth, login, logout, register } from './auth';
 
 interface TUserState {
   user: TUser;
   updateStatus: TRequestStatus;
   updateError: string;
-  getStatus: TRequestStatus;
-  getError: String;
 }
 
 const initialState: TUserState = {
@@ -17,9 +15,7 @@ const initialState: TUserState = {
     name: ''
   },
   updateStatus: 'idle',
-  updateError: '',
-  getStatus: 'idle',
-  getError: ''
+  updateError: ''
 };
 
 export const updateUser = createAsyncThunk<
@@ -44,25 +40,6 @@ export const updateUser = createAsyncThunk<
   }
 );
 
-export const getUser = createAsyncThunk<
-  TUserResponse,
-  void,
-  { rejectValue: string }
->('user/getUser', async (_, { rejectWithValue }) => {
-  try {
-    const data = await getUserApi();
-    if (!data.success) {
-      rejectWithValue('get_user_failed');
-    }
-    return data;
-  } catch (err) {
-    if (isApiError(err)) {
-      return rejectWithValue(err.message);
-    }
-    return rejectWithValue('get_user_failed');
-  }
-});
-
 export const userSlice = createSlice({
   name: 'user',
   initialState,
@@ -86,24 +63,15 @@ export const userSlice = createSlice({
         state.updateStatus = 'failed';
         state.updateError = action.payload ?? '';
       })
-      // user/getUser
-      .addCase(getUser.pending, (state) => {
-        state.getStatus = 'loading';
-        state.getError = '';
-      })
-      .addCase(getUser.fulfilled, (state, action) => {
-        state.getStatus = 'success';
+      // checkAuth
+      .addCase(checkAuth.fulfilled, (state, action) => {
         state.user = action.payload.user;
-      })
-      .addCase(getUser.rejected, (state, action) => {
-        state.getStatus = 'failed';
-        state.getError = action.payload ?? '';
       })
       // login
       .addCase(login.fulfilled, (state, action) => {
         state.user = action.payload;
       })
-      // login
+      // register
       .addCase(register.fulfilled, (state, action) => {
         state.user = action.payload;
       })
