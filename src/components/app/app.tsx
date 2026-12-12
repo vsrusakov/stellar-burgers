@@ -37,10 +37,6 @@ const App = () => {
 
   useEffect(() => {
     if (isAuthChecked) return;
-    if (!getCookie('accessToken')) {
-      dispatcher(setAuthChecked());
-      return;
-    }
     dispatcher(checkAuth());
   }, [dispatcher, isAuthChecked]);
 
