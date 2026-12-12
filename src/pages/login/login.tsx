@@ -3,20 +3,23 @@ import { LoginUI } from '@ui-pages';
 import { selectLoginError } from '@selectors';
 import { useSelector, useDispatch } from '@store';
 import { login } from '@slices';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const Login: FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const dispatcher = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const loginError = useSelector(selectLoginError);
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     try {
       await dispatcher(login({ email, password })).unwrap();
-      navigate('/profile', { replace: true });
+
+      const from = location.state?.from || { pathname: '/' };
+      navigate(from, { replace: true });
     } catch {
       // ошибка уже в сторе
     }
