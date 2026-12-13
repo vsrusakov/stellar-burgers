@@ -1,11 +1,11 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { getIngredientsApi } from '../../utils/burger-api';
-import { TIngredient } from '../../utils/types';
+import { TIngredient, TRequestStatus } from '@utils-types';
 import { RootState } from '@store';
 
 interface BurgerIngredientsState {
   ingredients: TIngredient[];
-  status: 'idle' | 'loading' | 'success' | 'failed';
+  status: TRequestStatus;
   error: string | null;
 }
 
@@ -30,8 +30,14 @@ export const fetchIngredients = createAsyncThunk<
   },
   {
     condition: (force, { getState }) => {
-      if (!force && getState().burgerIngredients.ingredients.length > 0)
-        return false;
+      const { ingredients, status } = getState().burgerIngredients;
+
+      if (force) return true;
+      if (status === 'loading') return false;
+      if (ingredients.length > 0) return false;
+      if (status === 'failed') return false;
+
+      return true;
     }
   }
 );
