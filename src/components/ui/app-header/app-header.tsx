@@ -1,5 +1,5 @@
 import React, { FC } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import styles from './app-header.module.css';
 import { TAppHeaderUIProps } from './type';
 import {
@@ -45,11 +45,11 @@ export const AppHeaderUI: FC<TAppHeaderUIProps> = ({
           )}
         </NavLink>
       </div>
-      <NavLink to='/' className={styles.logo}>
+      <Link to='/' className={styles.logo}>
         <Logo className='' />
-      </NavLink>
+      </Link>
       <NavLink
-        to={`${isAuthenticated ? '/profile' : '/login'}`}
+        to='/profile'
         className={({ isActive }) =>
           `${styles.link} ${styles.link_position_last} ${isActive ? styles.link_active : ''}`
         }
