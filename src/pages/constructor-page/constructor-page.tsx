@@ -5,9 +5,8 @@ import {
   selectIngredientsError
 } from '@selectors';
 
-import { FC, useEffect } from 'react';
+import { FC } from 'react';
 import { ConstructorPageUI } from '@ui-pages';
-import { fetchIngredients } from '../../services/slices/burgerIngredients';
 import { Preloader, ErrorInfoUI } from '@ui';
 
 export const ConstructorPage: FC = () => {
@@ -16,10 +15,6 @@ export const ConstructorPage: FC = () => {
   const loadingStatus = useSelector(selectIngredientsLoadingStatus);
   const ingredients = useSelector(selectIngredients);
   const error = useSelector(selectIngredientsError);
-
-  useEffect(() => {
-    dispatch(fetchIngredients());
-  }, [dispatch]);
 
   if (loadingStatus === 'loading') {
     return <Preloader />;

@@ -18,7 +18,6 @@ export const Feed: FC = () => {
   const error = useSelector(selectFeedsError);
 
   useEffect(() => {
-    dispatch(fetchIngredients());
     dispatch(fetchFeeds());
   }, [dispatch]);
 
