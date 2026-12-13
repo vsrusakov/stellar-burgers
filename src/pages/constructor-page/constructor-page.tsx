@@ -1,20 +1,32 @@
-import { useSelector } from '../../services/store';
+import { useDispatch, useSelector } from '../../services/store';
+import {
+  selectIngredients,
+  selectIngredientsLoadingStatus,
+  selectIngredientsError
+} from '@selectors';
 
-import styles from './constructor-page.module.css';
-
-import { BurgerIngredients } from '../../components';
-import { BurgerConstructor } from '../../components';
-import { Preloader } from '../../components/ui';
 import { FC } from 'react';
+import { ConstructorPageUI } from '@ui-pages';
+import { Preloader, ErrorInfoUI } from '@ui';
 
-export const ConstructorPage: FC = () => (
-  <main className={styles.containerMain}>
-    <h1 className={`${styles.title} text text_type_main-large mt-10 mb-5 pl-5`}>
-      Соберите бургер
-    </h1>
-    <div className={`${styles.main} pl-5 pr-5`}>
-      <BurgerIngredients />
-      <BurgerConstructor />
-    </div>
-  </main>
-);
+export const ConstructorPage: FC = () => {
+  const dispatch = useDispatch();
+
+  const loadingStatus = useSelector(selectIngredientsLoadingStatus);
+  const ingredients = useSelector(selectIngredients);
+  const error = useSelector(selectIngredientsError);
+
+  if (loadingStatus === 'loading') {
+    return <Preloader />;
+  }
+
+  if (error && loadingStatus === 'failed') {
+    return <ErrorInfoUI>{error}</ErrorInfoUI>;
+  }
+
+  if (ingredients.length === 0 && loadingStatus === 'success') {
+    return <ErrorInfoUI>Нет игредиентов</ErrorInfoUI>;
+  }
+
+  return <ConstructorPageUI />;
+};

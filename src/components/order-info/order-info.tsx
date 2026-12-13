@@ -1,21 +1,41 @@
-import { FC, useMemo } from 'react';
+import { FC, useMemo, useEffect } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
 import { Preloader } from '../ui/preloader';
 import { OrderInfoUI } from '../ui/order-info';
 import { TIngredient } from '@utils-types';
+import { useSelector, useDispatch } from '@store';
+import {
+  selectErrorOrderByNumber,
+  selectIngredients,
+  selectOrderByNumber,
+  selectStatusOrderByNumber
+} from '@selectors';
+import { fetchFeeds, fetchOrderByNumber } from '@slices';
+import { ErrorInfoUI } from '@ui';
 
 export const OrderInfo: FC = () => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0
-  };
+  const { number } = useParams<{ number: string }>() as { number: string };
+  const dispatcher = useDispatch();
+  const location = useLocation();
 
-  const ingredients: TIngredient[] = [];
+  const orderData = useSelector(selectOrderByNumber(number));
+  const statusOrderByNumber = useSelector(selectStatusOrderByNumber);
+  const errorOrderByNumber = useSelector(selectErrorOrderByNumber);
+  const ingredients = useSelector(selectIngredients);
+
+  const isModal = Boolean(location.state?.background);
+
+  useEffect(() => {
+    dispatcher(fetchFeeds());
+  }, [dispatcher]);
+
+  useEffect(() => {
+    if (orderData) return;
+    if (statusOrderByNumber === 'loading') return;
+    if (statusOrderByNumber === 'success' && !orderData) return;
+
+    dispatcher(fetchOrderByNumber(number));
+  }, [dispatcher, number, orderData, statusOrderByNumber]);
 
   /* Готовим данные для отображения */
   const orderInfo = useMemo(() => {
@@ -59,9 +79,15 @@ export const OrderInfo: FC = () => {
     };
   }, [orderData, ingredients]);
 
+  if (errorOrderByNumber || (statusOrderByNumber === 'success' && !orderData)) {
+    return (
+      <ErrorInfoUI>{errorOrderByNumber || 'Заказ не неайден'}</ErrorInfoUI>
+    );
+  }
+
   if (!orderInfo) {
     return <Preloader />;
   }
 
-  return <OrderInfoUI orderInfo={orderInfo} />;
+  return <OrderInfoUI orderInfo={orderInfo} isWithTitle={!isModal} />;
 };

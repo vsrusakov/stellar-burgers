@@ -1,4 +1,4 @@
-import React, { FC } from 'react';
+import React, { FC, useCallback } from 'react';
 import {
   Button,
   ConstructorElement,
@@ -8,13 +8,14 @@ import styles from './burger-constructor.module.css';
 import { BurgerConstructorUIProps } from './type';
 import { TConstructorIngredient } from '@utils-types';
 import { BurgerConstructorElement, Modal } from '@components';
-import { Preloader, OrderDetailsUI } from '@ui';
+import { Preloader, OrderDetailsUI, ErrorInfoUI } from '@ui';
 
 export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
   constructorItems,
   orderRequest,
   price,
   orderModalData,
+  orderRequestError,
   onOrderClick,
   closeOrderModal
 }) => (
@@ -22,8 +23,8 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
     {constructorItems.bun ? (
       <div className={`${styles.element} mb-4 mr-4`}>
         <ConstructorElement
-          type='top'
           isLocked
+          type='top'
           text={`${constructorItems.bun.name} (верх)`}
           price={constructorItems.bun.price}
           thumbnail={constructorItems.bun.image}
@@ -50,7 +51,7 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
         )
       ) : (
         <div
-          className={`${styles.noBuns} ml-8 mb-4 mr-5 text text_type_main-default`}
+          className={`${styles.noBuns} ml-8 mr-5 text text_type_main-default`}
         >
           Выберите начинку
         </div>
@@ -59,8 +60,8 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
     {constructorItems.bun ? (
       <div className={`${styles.element} mt-4 mr-4`}>
         <ConstructorElement
-          type='bottom'
           isLocked
+          type='bottom'
           text={`${constructorItems.bun.name} (низ)`}
           price={constructorItems.bun.price}
           thumbnail={constructorItems.bun.image}
@@ -68,7 +69,7 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
       </div>
     ) : (
       <div
-        className={`${styles.noBuns} ${styles.noBunsBottom} ml-8 mb-4 mr-5 text text_type_main-default`}
+        className={`${styles.noBuns} ${styles.noBunsBottom} ml-8 mr-5 mt-4 text text_type_main-default`}
       >
         Выберите булки
       </div>
@@ -82,6 +83,8 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
         htmlType='button'
         type='primary'
         size='large'
+        disabled={!Boolean(constructorItems.bun)}
+        extraClass={Boolean(constructorItems.bun) ? '' : styles.buttonDisabled}
         children='Оформить заказ'
         onClick={onOrderClick}
       />
@@ -90,6 +93,12 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
     {orderRequest && (
       <Modal onClose={closeOrderModal} title={'Оформляем заказ...'}>
         <Preloader />
+      </Modal>
+    )}
+
+    {orderRequestError && (
+      <Modal onClose={closeOrderModal} title={'Ошибка оформления заказа'}>
+        <ErrorInfoUI>{orderRequestError}</ErrorInfoUI>
       </Modal>
     )}
 
