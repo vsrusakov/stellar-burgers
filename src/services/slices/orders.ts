@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { isApiError, TOrder } from '@utils-types';
 import { getOrdersApi, getOrderByNumberApi } from '@api';
+import { logout } from '@slices';
 
 interface OrdersState {
   orders: TOrder[];
@@ -37,7 +38,7 @@ export const fetchOrders = createAsyncThunk<
 
 export const fetchOrderByNumber = createAsyncThunk<
   TOrder[],
-  number,
+  string,
   { rejectValue: string }
 >('orders/fetchByNumber', async (number, { rejectWithValue }) => {
   try {
@@ -87,7 +88,9 @@ export const ordersSlice = createSlice({
       .addCase(fetchOrderByNumber.rejected, (state, action) => {
         state.statusOrderByNumber = 'failed';
         state.errorOrderByNumber = action.payload ?? '';
-      });
+      })
+      // auth/logout
+      .addCase(logout.fulfilled, () => initialState);
   }
 });
 
