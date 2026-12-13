@@ -32,7 +32,14 @@ export const fetchFeeds = createAsyncThunk<
   },
   {
     condition: (force, { getState }) => {
-      if (!force && getState().feeds.orders.length > 0) return false;
+      const { orders, status } = getState().feeds;
+
+      if (force) return true;
+      if (status === 'loading') return false;
+      if (orders.length > 0) return false;
+      if (status === 'failed') return false;
+
+      return true;
     }
   }
 );
