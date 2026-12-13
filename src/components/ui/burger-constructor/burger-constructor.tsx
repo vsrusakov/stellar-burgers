@@ -8,13 +8,14 @@ import styles from './burger-constructor.module.css';
 import { BurgerConstructorUIProps } from './type';
 import { TConstructorIngredient } from '@utils-types';
 import { BurgerConstructorElement, Modal } from '@components';
-import { Preloader, OrderDetailsUI } from '@ui';
+import { Preloader, OrderDetailsUI, ErrorInfoUI } from '@ui';
 
 export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
   constructorItems,
   orderRequest,
   price,
   orderModalData,
+  orderRequestError,
   onOrderClick,
   closeOrderModal
 }) => (
@@ -92,6 +93,12 @@ export const BurgerConstructorUI: FC<BurgerConstructorUIProps> = ({
     {orderRequest && (
       <Modal onClose={closeOrderModal} title={'Оформляем заказ...'}>
         <Preloader />
+      </Modal>
+    )}
+
+    {orderRequestError && (
+      <Modal onClose={closeOrderModal} title={'Ошибка оформления заказа'}>
+        <ErrorInfoUI>{orderRequestError}</ErrorInfoUI>
       </Modal>
     )}
 
