@@ -25,7 +25,7 @@ import { useDispatch, useSelector } from '@store';
 import { selectIsAuthChecked } from '@selectors';
 import { useEffect } from 'react';
 import { getCookie } from '../../utils/cookie';
-import { checkAuth, setAuthChecked } from '@slices';
+import { checkAuth, fetchIngredients, setAuthChecked } from '@slices';
 
 const App = () => {
   const location = useLocation();
@@ -39,6 +39,10 @@ const App = () => {
     if (isAuthChecked) return;
     dispatcher(checkAuth());
   }, [dispatcher, isAuthChecked]);
+
+  useEffect(() => {
+    dispatcher(fetchIngredients());
+  }, [dispatcher]);
 
   const handleClose = () => {
     navigate(-1);
