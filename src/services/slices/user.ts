@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { isApiError, TRequestStatus, TUser } from '@utils-types';
 import { TRegisterData, TUserResponse, updateUserApi, getUserApi } from '@api';
 import { checkAuth, login, logout, register } from './auth';
@@ -44,7 +44,7 @@ export const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
-    setUser: (state, action) => {
+    setUser: (state, action: PayloadAction<TUser>) => {
       state.user = action.payload;
     }
   },

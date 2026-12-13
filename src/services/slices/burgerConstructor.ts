@@ -1,5 +1,5 @@
 import { TConstructorIngredient, TConstructorItems } from '@utils-types';
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 type BurgerConstructorState = TConstructorItems;
 
@@ -9,16 +9,16 @@ const burgerConstructorSlice = createSlice({
   name: 'burgerConstructor',
   initialState,
   reducers: {
-    addItem: (state, action) => {
-      const ingredient: TConstructorIngredient = action.payload;
+    addItem: (state, action: PayloadAction<TConstructorIngredient>) => {
+      const ingredient = action.payload;
       if (ingredient.type === 'bun') {
         state.bun = ingredient;
       } else {
         state.ingredients.push(ingredient);
       }
     },
-    removeItem: (state, action) => {
-      const { itemId }: { itemId: string } = action.payload;
+    removeItem: (state, action: PayloadAction<{ itemId: string }>) => {
+      const { itemId } = action.payload;
       state.ingredients = state.ingredients.filter(
         (item) => item.id !== itemId
       );
@@ -26,8 +26,11 @@ const burgerConstructorSlice = createSlice({
         state.bun = undefined;
       }
     },
-    replaceItem: (state, action) => {
-      const { from, to }: { from: number; to: number } = action.payload;
+    replaceItem: (
+      state,
+      action: PayloadAction<{ from: number; to: number }>
+    ) => {
+      const { from, to } = action.payload;
       state.ingredients.splice(to, 0, state.ingredients.splice(from, 1)[0]);
     },
     clearConstructor: () => initialState
