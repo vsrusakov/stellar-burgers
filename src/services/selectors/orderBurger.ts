@@ -5,3 +5,6 @@ export const selectOrderData = (state: RootState) =>
 
 export const selectOrderRequest = (state: RootState) =>
   state.orderBurger.orderRequest;
+
+export const selectOrderRequestError = (state: RootState) =>
+  state.orderBurger.orderRequestError;

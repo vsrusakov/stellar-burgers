@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { orderBurgerApi, TNewOrder, TNewOrderResponse } from '@api';
-import { isApiError, TNewOrderData } from '@utils-types';
+import { isApiError } from '@utils-types';
 
 interface OrderBurgerState {
   orderData: {
@@ -8,11 +8,13 @@ interface OrderBurgerState {
     name: string;
   };
   orderRequest: boolean;
+  orderRequestError: string;
 }
 
 const initialState: OrderBurgerState = {
   orderData: { order: null, name: '' },
-  orderRequest: false
+  orderRequest: false,
+  orderRequestError: ''
 };
 
 export const orderBurger = createAsyncThunk<
@@ -44,14 +46,17 @@ export const orderBurgerSlice = createSlice({
     builder
       .addCase(orderBurger.pending, (state) => {
         state.orderRequest = true;
+        state.orderRequestError = '';
       })
       .addCase(orderBurger.fulfilled, (state, action) => {
         state.orderRequest = false;
+        state.orderRequestError = '';
         state.orderData.name = action.payload.name;
         state.orderData.order = action.payload.order;
       })
-      .addCase(orderBurger.rejected, (state) => {
+      .addCase(orderBurger.rejected, (state, action) => {
         state.orderRequest = false;
+        state.orderRequestError = action.payload ?? '';
       });
   }
 });
