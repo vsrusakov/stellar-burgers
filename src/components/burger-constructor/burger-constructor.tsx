@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from '@store';
 import {
   selectConstructorItems,
   selectOrderRequest,
+  selectOrderRequestError,
   selectOrderData,
   selectIsAuthenticated
 } from '@selectors';
@@ -28,7 +29,7 @@ export const BurgerConstructor: FC = () => {
   );
 
   const orderRequest: boolean = useSelector(selectOrderRequest);
-
+  const orderRequestError = useSelector(selectOrderRequestError);
   const orderModalData: TNewOrder | null = useSelector(selectOrderData);
 
   const onOrderClick = async () => {
@@ -45,20 +46,19 @@ export const BurgerConstructor: FC = () => {
       constructorItems.bun._id
     ];
 
-    await dispatcher(orderBurger(newOrderData)).unwrap();
-    dispatcher(clearConstructor());
+    try {
+      await dispatcher(orderBurger(newOrderData)).unwrap();
+      dispatcher(clearConstructor());
+    } catch {
+      // ошибка уже в orderRequestError
+    }
   };
 
   const closeOrderModal = () => {
-    dispatcher(clearNewOrder());
+    if (!orderRequest) {
+      dispatcher(clearNewOrder());
+    }
   };
-
-  const onCloseConstructorElement = useCallback(
-    (itemId: string) => {
-      dispatcher(removeItem({ itemId }));
-    },
-    [dispatcher]
-  );
 
   const price = useMemo(
     () =>
@@ -76,6 +76,7 @@ export const BurgerConstructor: FC = () => {
       orderRequest={orderRequest}
       constructorItems={constructorItems}
       orderModalData={orderModalData}
+      orderRequestError={orderRequestError}
       onOrderClick={onOrderClick}
       closeOrderModal={closeOrderModal}
     />

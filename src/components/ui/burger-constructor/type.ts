@@ -6,6 +6,7 @@ export type BurgerConstructorUIProps = {
   orderRequest: boolean;
   price: number;
   orderModalData: TNewOrder | null;
+  orderRequestError: string;
   onOrderClick: () => void;
   closeOrderModal: () => void;
 };
