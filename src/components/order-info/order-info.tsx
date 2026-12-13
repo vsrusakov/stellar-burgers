@@ -4,25 +4,38 @@ import { Preloader } from '../ui/preloader';
 import { OrderInfoUI } from '../ui/order-info';
 import { TIngredient } from '@utils-types';
 import { useSelector, useDispatch } from '@store';
-import { selectIngredients, selectFeedsOrderByNumber } from '@selectors';
-import { fetchFeeds, fetchIngredients } from '@slices';
+import {
+  selectErrorOrderByNumber,
+  selectIngredients,
+  selectOrderByNumber,
+  selectStatusOrderByNumber
+} from '@selectors';
+import { fetchFeeds, fetchOrderByNumber } from '@slices';
+import { ErrorInfoUI } from '@ui';
 
 export const OrderInfo: FC = () => {
   const { number } = useParams<{ number: string }>() as { number: string };
   const dispatcher = useDispatch();
   const location = useLocation();
 
-  const selectOrder = useMemo(() => selectFeedsOrderByNumber(number), [number]);
-
-  const orderData = useSelector(selectOrder);
-  const ingredients: TIngredient[] = useSelector(selectIngredients);
+  const orderData = useSelector(selectOrderByNumber(number));
+  const statusOrderByNumber = useSelector(selectStatusOrderByNumber);
+  const errorOrderByNumber = useSelector(selectErrorOrderByNumber);
+  const ingredients = useSelector(selectIngredients);
 
   const isModal = Boolean(location.state?.background);
 
   useEffect(() => {
-    dispatcher(fetchIngredients());
     dispatcher(fetchFeeds());
   }, [dispatcher]);
+
+  useEffect(() => {
+    if (orderData) return;
+    if (statusOrderByNumber === 'loading') return;
+    if (statusOrderByNumber === 'success' && !orderData) return;
+
+    dispatcher(fetchOrderByNumber(number));
+  }, [dispatcher, number, orderData, statusOrderByNumber]);
 
   /* Готовим данные для отображения */
   const orderInfo = useMemo(() => {
@@ -65,6 +78,12 @@ export const OrderInfo: FC = () => {
       total
     };
   }, [orderData, ingredients]);
+
+  if (errorOrderByNumber || (statusOrderByNumber === 'success' && !orderData)) {
+    return (
+      <ErrorInfoUI>{errorOrderByNumber || 'Заказ не неайден'}</ErrorInfoUI>
+    );
+  }
 
   if (!orderInfo) {
     return <Preloader />;
