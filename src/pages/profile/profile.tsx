@@ -32,7 +32,11 @@ export const Profile: FC = () => {
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     try {
-      await dispatcher(updateUser(formValue));
+      await dispatcher(updateUser(formValue)).unwrap();
+      setFormValue({
+        ...formValue,
+        password: ''
+      });
     } catch {
       // ошибка уже в сторе
     }
